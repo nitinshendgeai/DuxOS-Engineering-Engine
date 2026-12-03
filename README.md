@@ -17,7 +17,7 @@ Phase 1 delivers:
 1. A deterministic repository scanner.
 2. Basic technology-stack detection.
 3. A local JSON index with file paths, sizes and SHA-256 hashes.
-4. Git-aware change reporting (added, modified, deleted and unchanged files).
+4. hash-based change reporting (added, modified, deleted and unchanged files).
 5. A CLI for scanning, status and repository inspection.
 6. Tests for scanning, exclusions, indexing and change detection.
 
