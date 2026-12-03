@@ -6,7 +6,7 @@ A local-first, technology-independent engineering CLI for indexing and understan
 
 - **Local-first:** scanning, hashing, stack detection and index maintenance run locally without LLM/API calls.
 - **Multi-application:** each application has an independent profile and index.
-- **Minimal context:** store file metadata and relationships, not copies of source files.
+- **Minimal context:** Phase 1 stores file metadata only, never copies of source files; module relationships are planned for Phase 2.
 - **Safe by default:** exclude secrets, credentials, generated output and dependency directories.
 - **Incremental:** compare file hashes to identify additions, modifications and deletions.
 - **Human-controlled changes:** this framework initially reads application repositories only; it does not edit, commit or deploy them.
