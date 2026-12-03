@@ -20,7 +20,7 @@ EXCLUDED_DIRS = {
     ".dart_tool", ".flutter-plugins", ".gradle",
     "node_modules", "vendor", "dist", "build", "coverage",
     ".next", ".nuxt", ".venv", "venv", "env",
-    "Pods", "DerivedData", "target",
+    "Pods", "DerivedData", "target", "secrets", "secret", "credentials", "private",
 }
 
 EXCLUDED_FILE_PATTERNS = (
