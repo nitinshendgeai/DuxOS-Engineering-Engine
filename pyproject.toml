@@ -11,6 +11,9 @@ requires-python = ">=3.11"
 license = { text = "Proprietary" }
 dependencies = []
 
+[project.optional-dependencies]
+dev = ["pytest>=8,<9"]
+
 [project.scripts]
 duxos = "duxos_engine.cli:main"
 
