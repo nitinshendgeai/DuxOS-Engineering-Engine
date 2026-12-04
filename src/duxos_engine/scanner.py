@@ -21,6 +21,8 @@ EXCLUDED_DIRS = {
     "node_modules", "vendor", "dist", "build", "coverage",
     ".next", ".nuxt", ".venv", "venv", "env",
     "Pods", "DerivedData", "target", "secrets", "secret", "credentials", "private",
+      ".next", ".nuxt", ".venv", "venv", "env",
+    "test_venv", "virtualenv", ".virtualenv",
 }
 
 EXCLUDED_FILE_PATTERNS = (
@@ -36,6 +38,40 @@ DEFAULT_MAX_FILE_BYTES = 10 * 1024 * 1024
 def _is_excluded_file(name: str) -> bool:
     lowered = name.lower()
     return any(fnmatch.fnmatch(lowered, pattern) for pattern in EXCLUDED_FILE_PATTERNS)
+
+def _is_excluded_directory(candidate: Path, root_path: Path, dirname: str) -> bool:
+    """Identify generated, sensitive, and duplicated repository directories."""
+    if dirname in EXCLUDED_DIRS or candidate.is_symlink():
+        return True
+
+    relative_parts = candidate.relative_to(root_path).parts
+
+    # Claude Code worktrees are separate copies of the application.
+    if len(relative_parts) >= 2 and relative_parts[-2:] == (
+        ".claude", "worktrees"
+    ):
+        return True
+
+    # Detect virtual environments even when their directory names are custom.
+    if (candidate / "pyvenv.cfg").is_file():
+        return True
+
+    return False
+
+
+def _is_excluded_repository_file(file_path: Path, root_path: Path) -> bool:
+    """Exclude secret-like files and local Claude settings."""
+    if _is_excluded_file(file_path.name):
+        return True
+
+    relative_parts = file_path.relative_to(root_path).parts
+
+    if len(relative_parts) >= 2 and relative_parts[-2:] == (
+        ".claude", "settings.local.json"
+    ):
+        return True
+
+    return False
 
 
 def _sha256(path: Path) -> str:
@@ -67,7 +103,7 @@ def scan_repository(
         kept_dirs = []
         for dirname in sorted(dirnames):
             candidate = current_path / dirname
-            if dirname in EXCLUDED_DIRS or candidate.is_symlink():
+            if _is_excluded_directory(candidate, root_path, dirname):
                 excluded_count += 1
             else:
                 kept_dirs.append(dirname)
@@ -75,7 +111,9 @@ def scan_repository(
 
         for filename in sorted(filenames):
             file_path = current_path / filename
-            if file_path.is_symlink() or _is_excluded_file(filename):
+            if file_path.is_symlink() or _is_excluded_repository_file(
+                    file_path, root_path
+                ):
                 excluded_count += 1
                 continue
 
